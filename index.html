@@ -475,6 +475,38 @@ overlay.innerHTML = `
 `;
 
 document.body.appendChild(overlay);
+  // =====================================
+// EVENTOS DO CARRINHO E CHECKOUT
+// =====================================
+
+botaoCarrinho.addEventListener('click', abrirCarrinho);
+
+overlay.addEventListener('click', event => {
+  const acao = event.target.closest('[data-action]')?.dataset.action;
+
+  if (acao === 'fechar') {
+    fecharCarrinho();
+  }
+
+  if (acao === 'finalizar') {
+    if (carrinho.length === 0) {
+      alert('Seu carrinho está vazio!');
+      return;
+    }
+
+    abrirCheckout();
+  }
+
+  if (acao === 'voltar-carrinho') {
+    restaurarCarrinho();
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    fecharCarrinho();
+  }
+});
 
 // =====================================
 // ABRIR E FECHAR
