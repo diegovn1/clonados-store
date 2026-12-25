@@ -480,41 +480,48 @@ document.body.appendChild(overlay);
 // ABRIR E FECHAR
 // =====================================
 
+
+function montarJanelaCarrinho() {
+  const painel = document.getElementById('clonados-cart-panel');
+
+  painel.innerHTML = `
+    <div class="cl-cart-header">
+      <h2>SEU CARRINHO</h2>
+      <button class="cl-cart-close" data-action="fechar"
+        aria-label="Fechar">×</button>
+    </div>
+
+    <div id="clonados-cart-items"></div>
+
+    <div class="cl-cart-footer">
+      <div class="cl-cart-total">
+        <span>Total</span>
+        <strong id="clonados-cart-total">R$ 0,00</strong>
+      </div>
+
+      <button class="cl-cart-checkout" data-action="finalizar">
+        FINALIZAR PEDIDO
+      </button>
+
+      <button class="cl-cart-continue" data-action="fechar">
+        CONTINUAR COMPRANDO
+      </button>
+    </div>
+  `;
+}
+
+function restaurarCarrinho() {
+  montarJanelaCarrinho();
+  renderizarCarrinho();
+}
+
 function abrirCarrinho() {
+  montarJanelaCarrinho();
   overlay.classList.add('aberto');
   document.body.classList.add('cl-cart-open');
   renderizarCarrinho();
 }
 
-function fecharCarrinho() {
-  overlay.classList.remove('aberto');
-  document.body.classList.remove('cl-cart-open');
-}
-
-botaoCarrinho.addEventListener('click', abrirCarrinho);
-
-overlay.addEventListener('click', event => {
-  if (event.target === overlay) {
-    fecharCarrinho();
-  }
-});
-
-overlay.addEventListener('click', event => {
-  const acao = event.target.closest('[data-action]')?.dataset.action;
-
-  if (acao === 'fechar') fecharCarrinho();
-
-  if (acao === 'finalizar') {
-  if (carrinho.length === 0) return;
-  abrirCheckout();
-}
-
-if (acao === 'voltar-carrinho') {
-  renderizarCarrinho();
-}
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') fecharCarrinho();
-});
 
 // =====================================
 // CONTADOR
