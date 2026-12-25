@@ -202,10 +202,466 @@ const SUPABASE_URL = 'https://inhjhszblpgdpbramsew.supabase.co';
 
 const SUPABASE_KEY = 'sb_publishable_e2sO9g6GcMaVk1pRxxYKGg_Ug6afZfw';
 
+
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+
+// =====================================
+// CARRINHO CLONADOS
+// =====================================
+
+let carrinho = [];
+
+try {
+  carrinho = JSON.parse(localStorage.getItem('clonados_carrinho')) || [];
+} catch {
+  carrinho = [];
+}
+
+const moeda = valor => Number(valor).toLocaleString('pt-BR', {
+  style: 'currency',
+  currency: 'BRL'
+});
+
+function salvarCarrinho() {
+  localStorage.setItem('clonados_carrinho', JSON.stringify(carrinho));
+  atualizarContador();
+}
+
+function quantidadeTotal() {
+  return carrinho.reduce((total, item) => total + item.quantidade, 0);
+}
+
+function valorTotal() {
+  return carrinho.reduce(
+    (total, item) => total + Number(item.price) * item.quantidade,
+    0
+  );
+}
+
+// =====================================
+// ESTILO DO CARRINHO
+// =====================================
+
+const estiloCarrinho = document.createElement('style');
+
+estiloCarrinho.textContent = `
+  #clonados-cart-button {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    z-index: 9998;
+    width: 65px;
+    height: 65px;
+    border: 1px solid #168cff;
+    border-radius: 50%;
+    background: #07111f;
+    color: #fff;
+    font-size: 25px;
+    cursor: pointer;
+    box-shadow: 0 0 20px #007bff66;
+  }
+
+  #clonados-cart-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #087cff;
+    color: white;
+    border-radius: 50%;
+    min-width: 23px;
+    height: 23px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #clonados-cart-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.72);
+    z-index: 9999;
+  }
+
+  #clonados-cart-overlay.aberto {
+    display: block;
+  }
+
+  #clonados-cart-panel {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    width: min(430px, 100%);
+    background: #080d17;
+    color: white;
+    border-left: 1px solid #087cff;
+    padding: 25px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -10px 0 40px #0008;
+  }
+
+  .cl-cart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #26364b;
+    padding-bottom: 18px;
+  }
+
+  .cl-cart-header h2 {
+    margin: 0;
+    font-size: 23px;
+  }
+
+  .cl-cart-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+  }
+
+  #clonados-cart-items {
+    flex: 1;
+    overflow-y: auto;
+    padding: 15px 0;
+  }
+
+  .cl-cart-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 0;
+    border-bottom: 1px solid #26364b;
+  }
+
+  .cl-cart-item strong {
+    display: block;
+    margin-bottom: 7px;
+  }
+
+  .cl-cart-item small {
+    color: #9caec5;
+  }
+
+  .cl-cart-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 10px;
+  }
+
+  .cl-cart-actions button {
+    background: #14243b;
+    border: 1px solid #087cff;
+    color: white;
+    border-radius: 5px;
+    padding: 5px 11px;
+    cursor: pointer;
+  }
+
+  .cl-cart-remove {
+    color: #ff7373 !important;
+    border-color: #773b3b !important;
+  }
+
+  .cl-cart-footer {
+    border-top: 1px solid #26364b;
+    padding-top: 20px;
+  }
+
+  .cl-cart-total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 19px;
+    margin-bottom: 18px;
+  }
+
+  .cl-cart-total strong {
+    color: #168cff;
+  }
+
+  .cl-cart-checkout {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 7px;
+    background: #087cff;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    letter-spacing: 1px;
+  }
+
+  .cl-cart-continue {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    color: #a9c9ed;
+    border: none;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  .cl-cart-empty {
+    text-align: center;
+    color: #9caec5;
+    padding: 50px 10px;
+  }
+
+  body.cl-cart-open {
+    overflow: hidden;
+  }
+
+  @media (max-width: 480px) {
+    #clonados-cart-button {
+      right: 16px;
+      bottom: 16px;
+    }
+  }
+`;
+
+document.head.appendChild(estiloCarrinho);
+
+// =====================================
+// CRIAR JANELA DO CARRINHO
+// =====================================
+
+const botaoCarrinho = document.createElement('button');
+botaoCarrinho.id = 'clonados-cart-button';
+botaoCarrinho.type = 'button';
+botaoCarrinho.setAttribute('aria-label', 'Abrir carrinho');
+botaoCarrinho.innerHTML = `
+  🛒
+  <span id="clonados-cart-count">0</span>
+`;
+
+document.body.appendChild(botaoCarrinho);
+
+const overlay = document.createElement('div');
+overlay.id = 'clonados-cart-overlay';
+
+overlay.innerHTML = `
+  <div id="clonados-cart-panel">
+    <div class="cl-cart-header">
+      <h2>SEU CARRINHO</h2>
+      <button class="cl-cart-close" data-action="fechar" aria-label="Fechar">×</button>
+    </div>
+
+    <div id="clonados-cart-items"></div>
+
+    <div class="cl-cart-footer">
+      <div class="cl-cart-total">
+        <span>Total</span>
+        <strong id="clonados-cart-total">R$ 0,00</strong>
+      </div>
+
+      <button class="cl-cart-checkout" data-action="finalizar">
+        FINALIZAR PEDIDO
+      </button>
+
+      <button class="cl-cart-continue" data-action="fechar">
+        CONTINUAR COMPRANDO
+      </button>
+    </div>
+  </div>
+`;
+
+document.body.appendChild(overlay);
+
+// =====================================
+// ABRIR E FECHAR
+// =====================================
+
+function abrirCarrinho() {
+  overlay.classList.add('aberto');
+  document.body.classList.add('cl-cart-open');
+  renderizarCarrinho();
+}
+
+function fecharCarrinho() {
+  overlay.classList.remove('aberto');
+  document.body.classList.remove('cl-cart-open');
+}
+
+botaoCarrinho.addEventListener('click', abrirCarrinho);
+
+overlay.addEventListener('click', event => {
+  if (event.target === overlay) {
+    fecharCarrinho();
+  }
+});
+
+overlay.addEventListener('click', event => {
+  const acao = event.target.closest('[data-action]')?.dataset.action;
+
+  if (acao === 'fechar') fecharCarrinho();
+
+  if (acao === 'finalizar') {
+    if (carrinho.length === 0) return;
+
+    alert('Em breve você poderá finalizar seu pedido!');
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') fecharCarrinho();
+});
+
+// =====================================
+// CONTADOR
+// =====================================
+
+function atualizarContador() {
+  document.getElementById('clonados-cart-count').textContent =
+    quantidadeTotal();
+}
+
+// =====================================
+// ADICIONAR PRODUTO
+// =====================================
+
+function adicionarAoCarrinho(produto) {
+  if (produto.price === null || produto.price === undefined ||
+      produto.price === '' || !Number.isFinite(Number(produto.price))) {
+    alert('Este produto ainda não possui preço cadastrado.');
+    return;
+  }
+
+  if (Number(produto.stock) <= 0 && produto.stock !== null &&
+      produto.stock !== undefined) {
+    alert('Produto sem estoque disponível.');
+    return;
+  }
+
+  const id = String(produto.id);
+  const existente = carrinho.find(item => String(item.id) === id);
+
+  if (existente) {
+    const estoque = Number(produto.stock);
+
+    if (produto.stock !== null && produto.stock !== undefined &&
+        Number.isFinite(estoque) && existente.quantidade >= estoque) {
+      alert('Você atingiu o limite disponível em estoque.');
+      return;
+    }
+
+    existente.quantidade++;
+  } else {
+    carrinho.push({
+      id: produto.id,
+      name: produto.name || produto.title || 'Produto CLONADOS',
+      price: Number(produto.price),
+      quantidade: 1,
+      stock: produto.stock,
+      image: produto.image_url || produto.image || produto.photo_url || ''
+    });
+  }
+
+  salvarCarrinho();
+  abrirCarrinho();
+}
+
+// =====================================
+// ALTERAR QUANTIDADES
+// =====================================
+
+function alterarQuantidade(id, variacao) {
+  const item = carrinho.find(item => String(item.id) === String(id));
+
+  if (!item) return;
+
+  if (variacao > 0 && item.stock !== null &&
+      item.stock !== undefined && item.quantidade >= Number(item.stock)) {
+    alert('Você atingiu o limite disponível em estoque.');
+    return;
+  }
+
+  item.quantidade += variacao;
+
+  if (item.quantidade <= 0) {
+    carrinho = carrinho.filter(item => String(item.id) !== String(id));
+  }
+
+  salvarCarrinho();
+  renderizarCarrinho();
+}
+
+function removerProduto(id) {
+  carrinho = carrinho.filter(item => String(item.id) !== String(id));
+  salvarCarrinho();
+  renderizarCarrinho();
+}
+
+// =====================================
+// RENDERIZAR CARRINHO
+// =====================================
+
+function renderizarCarrinho() {
+  const lista = document.getElementById('clonados-cart-items');
+  const total = document.getElementById('clonados-cart-total');
+
+  lista.innerHTML = '';
+
+  if (carrinho.length === 0) {
+    const vazio = document.createElement('p');
+    vazio.className = 'cl-cart-empty';
+    vazio.textContent = 'Seu carrinho está vazio. Explore nossas coleções!';
+    lista.appendChild(vazio);
+  }
+
+  carrinho.forEach(item => {
+    const linha = document.createElement('div');
+    linha.className = 'cl-cart-item';
+
+    const informacoes = document.createElement('div');
+
+    const nome = document.createElement('strong');
+    nome.textContent = item.name;
+
+    const preco = document.createElement('small');
+    preco.textContent = moeda(item.price);
+
+    const controles = document.createElement('div');
+    controles.className = 'cl-cart-actions';
+
+    const diminuir = document.createElement('button');
+    diminuir.textContent = '−';
+    diminuir.addEventListener('click', () => alterarQuantidade(item.id, -1));
+
+    const quantidade = document.createElement('span');
+    quantidade.textContent = item.quantidade;
+
+    const aumentar = document.createElement('button');
+    aumentar.textContent = '+';
+    aumentar.addEventListener('click', () => alterarQuantidade(item.id, 1));
+
+    const remover = document.createElement('button');
+    remover.textContent = 'Remover';
+    remover.className = 'cl-cart-remove';
+    remover.addEventListener('click', () => removerProduto(item.id));
+
+    controles.append(diminuir, quantidade, aumentar, remover);
+    informacoes.append(nome, preco, controles);
+    linha.appendChild(informacoes);
+    lista.appendChild(linha);
+  });
+
+  total.textContent = moeda(valorTotal());
+}
+
+atualizarContador();
+
+// =====================================
+// CARREGAR PRODUTOS DO SUPABASE
+// =====================================
 
 async function carregarProdutos() {
   const grid = document.getElementById('product-grid');
@@ -278,22 +734,19 @@ async function carregarProdutos() {
       valor.className = 'price';
 
       if (preco !== null && preco !== undefined && preco !== '') {
-        valor.textContent = Number(preco).toLocaleString('pt-BR', {
-          style: 'currency',
-          currency: 'BRL'
-        });
+        valor.textContent = moeda(preco);
       } else {
         valor.textContent = 'Sob consulta';
       }
 
       const botao = document.createElement('button');
       botao.className = 'btn';
-      botao.textContent = 'VER PRODUTO';
+      botao.textContent = 'ADICIONAR AO CARRINHO';
       botao.type = 'button';
 
-      botao.onclick = () => {
-        alert('Em breve você poderá comprar este produto!');
-      };
+      botao.addEventListener('click', () => {
+        adicionarAoCarrinho(produto);
+      });
 
       info.append(titulo, texto, valor, botao);
       artigo.append(arte, info);
@@ -312,6 +765,7 @@ async function carregarProdutos() {
 }
 
 carregarProdutos();
+
 </script>
 
 </body>
