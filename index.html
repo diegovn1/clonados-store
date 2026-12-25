@@ -505,12 +505,13 @@ overlay.addEventListener('click', event => {
   if (acao === 'fechar') fecharCarrinho();
 
   if (acao === 'finalizar') {
-    if (carrinho.length === 0) return;
+  if (carrinho.length === 0) return;
+  abrirCheckout();
+}
 
-    alert('Em breve você poderá finalizar seu pedido!');
-  }
-});
-
+if (acao === 'voltar-carrinho') {
+  renderizarCarrinho();
+}
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') fecharCarrinho();
 });
@@ -655,6 +656,135 @@ function renderizarCarrinho() {
   });
 
   total.textContent = moeda(valorTotal());
+}
+
+  
+function abrirCheckout() {
+  const painel = document.getElementById('clonados-cart-panel');
+
+  painel.innerHTML = `
+    <div class="cl-cart-header">
+      <h2>FINALIZAR PEDIDO</h2>
+      <button class="cl-cart-close" data-action="fechar">×</button>
+    </div>
+
+    <div id="clonados-checkout-content"
+         style="flex:1; overflow-y:auto; padding:15px 0;">
+
+      <h3>Resumo do pedido</h3>
+      <div id="clonados-checkout-resumo"></div>
+
+      <div style="border-top:1px solid #26364b;
+                  padding-top:15px; margin-top:15px;">
+        <div class="cl-cart-total">
+          <span>Total</span>
+          <strong>${moeda(valorTotal())}</strong>
+        </div>
+      </div>
+
+      <h3 style="margin-top:25px;">Seus dados</h3>
+      <p style="color:#9caec5; font-size:13px;">
+        Preencha somente o que desejar. Todos os campos são opcionais.
+      </p>
+
+      <form id="clonados-checkout-form">
+
+        <label>Nome completo</label>
+        <input name="nome" type="text"
+          placeholder="Seu nome"
+          autocomplete="name">
+
+        <label>E-mail</label>
+        <input name="email" type="email"
+          placeholder="seuemail@email.com"
+          autocomplete="email">
+
+        <label>WhatsApp</label>
+        <input name="whatsapp" type="tel"
+          placeholder="(00) 00000-0000"
+          autocomplete="tel">
+
+        <h3 style="margin-top:22px;">Endereço de entrega</h3>
+
+        <label>CEP</label>
+        <input name="cep" type="text"
+          placeholder="00000-000">
+
+        <label>Endereço</label>
+        <input name="endereco" type="text"
+          placeholder="Rua, avenida...">
+
+        <label>Número</label>
+        <input name="numero" type="text"
+          placeholder="Número">
+
+        <label>Complemento</label>
+        <input name="complemento" type="text"
+          placeholder="Apartamento, bloco...">
+
+        <button class="cl-cart-checkout" type="submit"
+          style="margin-top:20px;">
+          CONTINUAR
+        </button>
+      </form>
+    </div>
+
+    <button class="cl-cart-continue"
+      data-action="voltar-carrinho">
+      VOLTAR AO CARRINHO
+    </button>
+  `;
+
+  const resumo = document.getElementById('clonados-checkout-resumo');
+
+  carrinho.forEach(item => {
+    const linha = document.createElement('p');
+    linha.style.color = '#cbd5e1';
+    linha.textContent =
+      `${item.quantidade}x ${item.name} — ${moeda(item.price * item.quantidade)}`;
+    resumo.appendChild(linha);
+  });
+
+  const estiloFormulario = `
+    #clonados-checkout-form label {
+      display:block;
+      color:#cbd5e1;
+      font-size:13px;
+      margin:14px 0 6px;
+    }
+
+    #clonados-checkout-form input {
+      display:block;
+      width:100%;
+      box-sizing:border-box;
+      padding:12px;
+      border:1px solid #26364b;
+      border-radius:6px;
+      background:#111c2d;
+      color:white;
+      outline:none;
+    }
+
+    #clonados-checkout-form input:focus {
+      border-color:#087cff;
+    }
+  `;
+
+  if (!document.getElementById('clonados-form-style')) {
+    const css = document.createElement('style');
+    css.id = 'clonados-form-style';
+    css.textContent = estiloFormulario;
+    document.head.appendChild(css);
+  }
+
+  document.getElementById('clonados-checkout-form')
+    .addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      alert(
+        'Seu checkout está preenchido! A integração para registrar pedidos e receber pagamentos será feita na próxima etapa.'
+      );
+    });
 }
 
 atualizarContador();
