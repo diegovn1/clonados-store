@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#080b12">
 <title>CLONADOS | Seu estilo, seu cartão</title>
 <meta name="description" content="Cartões decorativos personalizados. Conheça as coleções CLONADOS.">
+
 <style>
 :root {
   --bg:#080b12;
@@ -91,6 +92,11 @@ h2{font-size:clamp(29px,4vw,42px);margin:13px 0}
  background:linear-gradient(135deg,#061b35,#0876aa,#06111d);
  box-shadow:0 15px 35px #0008;
 }
+.product-image{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
 .art2{background:linear-gradient(135deg,#18152e,#6639a1,#080b12)}
 .art3{background:linear-gradient(135deg,#263b43,#9babb1,#101827)}
 .product-info{padding:22px}
@@ -98,6 +104,12 @@ h2{font-size:clamp(29px,4vw,42px);margin:13px 0}
 .product-info p{color:var(--muted);font-size:13px;line-height:1.6}
 .price{color:var(--blue);font-weight:bold;font-size:20px;margin:17px 0}
 .product-info .btn{width:100%}
+.loading-message{
+  color:var(--muted);
+  grid-column:1/-1;
+  padding:25px 0;
+  text-align:center;
+}
 .custom{
  background:linear-gradient(110deg,#10243a,#0c111c);
  border:1px solid #21435d;border-radius:16px;
@@ -116,6 +128,7 @@ footer{padding:35px 0;border-top:1px solid #17283a;color:var(--muted);font-size:
 }
 </style>
 </head>
+
 <body>
 <header>
  <div class="wrap">
@@ -151,34 +164,9 @@ footer{padding:35px 0;border-top:1px solid #17283a;color:var(--muted);font-size:
   <div class="section-tag">CLONADOS COLLECTION</div>
   <h2>Explore nossas coleções</h2>
   <p class="subtitle">Design exclusivo para quem gosta de fugir do comum.</p>
-  <div class="grid">
-   <article class="product">
-    <div class="product-art"><div class="card-art">CLONADOS / CYBER</div></div>
-    <div class="product-info">
-     <h3>Cyber Blue</h3>
-     <p>Design tecnológico com identidade azul neon.</p>
-     <div class="price">Em breve</div>
-     <button class="btn" onclick="alert('Em breve: produto disponível para compra!')">VER PRODUTO</button>
-    </div>
-   </article>
-   <article class="product">
-    <div class="product-art"><div class="card-art art2">CLONADOS / PURPLE</div></div>
-    <div class="product-info">
-     <h3>Neon Purple</h3>
-     <p>Uma estética futurista com personalidade.</p>
-     <div class="price">Em breve</div>
-     <button class="btn" onclick="alert('Em breve: produto disponível para compra!')">VER PRODUTO</button>
-    </div>
-   </article>
-   <article class="product">
-    <div class="product-art"><div class="card-art art3">CLONADOS / METAL</div></div>
-    <div class="product-info">
-     <h3>Metal Edition</h3>
-     <p>Visual metálico para uma coleção diferenciada.</p>
-     <div class="price">Em breve</div>
-     <button class="btn" onclick="alert('Em breve: produto disponível para compra!')">VER PRODUTO</button>
-    </div>
-   </article>
+
+  <div class="grid" id="product-grid">
+   <p class="loading-message">Carregando produtos...</p>
   </div>
  </div>
 </section>
@@ -199,10 +187,133 @@ footer{padding:35px 0;border-top:1px solid #17283a;color:var(--muted);font-size:
 
 <footer>
  <div class="wrap footer-row">
-  <div><strong class="logo">CLONADOS<span>.</span></strong><p>© 2026 CLONADOS. Todos os direitos reservados.</p></div>
+  <div>
+   <strong class="logo">CLONADOS<span>.</span></strong>
+   <p>© 2026 CLONADOS. Todos os direitos reservados.</p>
+  </div>
   <p>Cartões decorativos sem função de pagamento.</p>
  </div>
 </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = 'https://inhjhszblpgdpbramsew.supabase.co';
+
+const SUPABASE_KEY = 'sb_publishable_e2sO9g6GcMaVk1pRxxYKGg_Ug6afZfw';
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function carregarProdutos() {
+  const grid = document.getElementById('product-grid');
+
+  try {
+    const { data, error } = await supabaseClient
+      .from('products')
+      .select('*')
+      .eq('active', true);
+
+    if (error) throw error;
+
+    grid.innerHTML = '';
+
+    if (!data || data.length === 0) {
+      grid.innerHTML = `
+        <p class="loading-message">
+          Nenhum produto disponível no momento.
+        </p>`;
+      return;
+    }
+
+    data.forEach((produto, index) => {
+      const nome = produto.name ||
+                   produto.title ||
+                   produto.product_name ||
+                   'Produto CLONADOS';
+
+      const descricao = produto.description ||
+                        'Produto exclusivo CLONADOS.';
+
+      const preco = produto.price;
+
+      const imagem = produto.image_url ||
+                     produto.image ||
+                     produto.photo_url;
+
+      const artigo = document.createElement('article');
+      artigo.className = 'product';
+
+      const arte = document.createElement('div');
+      arte.className = 'product-art';
+
+      if (imagem) {
+        const img = document.createElement('img');
+        img.className = 'product-image';
+        img.src = imagem;
+        img.alt = nome;
+        img.loading = 'lazy';
+        arte.appendChild(img);
+      } else {
+        const cartao = document.createElement('div');
+        cartao.className = 'card-art ' +
+          (index % 3 === 1 ? 'art2' : index % 3 === 2 ? 'art3' : '');
+
+        cartao.textContent = 'CLONADOS / ' + nome.toUpperCase();
+        arte.appendChild(cartao);
+      }
+
+      const info = document.createElement('div');
+      info.className = 'product-info';
+
+      const titulo = document.createElement('h3');
+      titulo.textContent = nome;
+
+      const texto = document.createElement('p');
+      texto.textContent = descricao;
+
+      const valor = document.createElement('div');
+      valor.className = 'price';
+
+      if (preco !== null && preco !== undefined && preco !== '') {
+        valor.textContent = Number(preco).toLocaleString('pt-BR', {
+          style: 'currency',
+          currency: 'BRL'
+        });
+      } else {
+        valor.textContent = 'Sob consulta';
+      }
+
+      const botao = document.createElement('button');
+      botao.className = 'btn';
+      botao.textContent = 'VER PRODUTO';
+      botao.type = 'button';
+
+      botao.onclick = () => {
+        alert('Em breve você poderá comprar este produto!');
+      };
+
+      info.append(titulo, texto, valor, botao);
+      artigo.append(arte, info);
+      grid.appendChild(artigo);
+    });
+
+  } catch (error) {
+    console.error('Erro ao carregar produtos:', error);
+
+    grid.innerHTML = `
+      <p class="loading-message">
+        Não foi possível carregar os produtos.
+        Tente novamente mais tarde.
+      </p>`;
+  }
+}
+
+carregarProdutos();
+</script>
+
 </body>
 </html>
-
+```
