@@ -1,1 +1,208 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>CLONADOS | Seu estilo, seu cartão</title>
+<meta name="description" content="Cartões decorativos personalizados. Conheça as coleções CLONADOS.">
+<style>
+:root {
+  --bg:#080b12;
+  --panel:#101827;
+  --blue:#00cfff;
+  --white:#f4f8ff;
+  --muted:#91a1b8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--white);
+  font-family:Arial,sans-serif;
+}
+a{text-decoration:none;color:inherit}
+.wrap{width:min(1160px,calc(100% - 40px));margin:auto}
+header{
+  position:sticky;top:0;z-index:10;
+  background:#080b12ed;
+  border-bottom:1px solid #17283a;
+  backdrop-filter:blur(16px);
+}
+nav{
+  height:78px;display:flex;
+  align-items:center;justify-content:space-between;
+}
+.logo{font-size:28px;font-weight:900;letter-spacing:2px}
+.logo span{color:var(--blue)}
+.links{display:flex;gap:30px;color:#c3d0df;font-size:14px}
+.links a:hover{color:var(--blue)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:14px 23px;border-radius:7px;
+  background:var(--blue);color:#001018;
+  font-weight:800;font-size:14px;
+  transition:.2s;border:0;cursor:pointer;
+}
+.btn:hover{transform:translateY(-3px);box-shadow:0 0 25px #00cfff55}
+.btn-outline{
+  background:transparent;color:var(--white);
+  border:1px solid #31516a;
+}
+.hero{
+  min-height:590px;display:flex;align-items:center;
+  background:
+  radial-gradient(ellipse at 80% 45%,#004d7060,transparent 48%),
+  linear-gradient(120deg,#080b12,#0c1725);
+  border-bottom:1px solid #17283a;
+}
+.hero-content{max-width:650px;padding:100px 0}
+.tag{
+  color:var(--blue);font-size:12px;font-weight:800;
+  letter-spacing:3px;margin-bottom:24px;
+}
+h1{font-size:clamp(42px,7vw,78px);line-height:1.02;letter-spacing:-3px}
+h1 span{color:var(--blue)}
+.hero p{color:var(--muted);line-height:1.8;margin:25px 0 30px;max-width:500px}
+.actions{display:flex;gap:13px;flex-wrap:wrap}
+section{padding:85px 0}
+.section-tag{color:var(--blue);font-size:11px;letter-spacing:3px;font-weight:bold}
+h2{font-size:clamp(29px,4vw,42px);margin:13px 0}
+.subtitle{color:var(--muted);line-height:1.7;margin-bottom:35px}
+.grid{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:22px
+}
+.product{
+ background:var(--panel);border:1px solid #1a2b40;
+ border-radius:12px;overflow:hidden;transition:.25s;
+}
+.product:hover{transform:translateY(-6px);border-color:var(--blue)}
+.product-art{
+ height:230px;display:flex;align-items:center;
+ justify-content:center;padding:20px;
+ background:radial-gradient(circle,#183b55,#101827 70%);
+}
+.card-art{
+ width:240px;max-width:100%;aspect-ratio:1.586;
+ border-radius:10px;padding:15px;
+ display:flex;align-items:flex-end;
+ font-size:13px;font-weight:900;letter-spacing:2px;
+ background:linear-gradient(135deg,#061b35,#0876aa,#06111d);
+ box-shadow:0 15px 35px #0008;
+}
+.art2{background:linear-gradient(135deg,#18152e,#6639a1,#080b12)}
+.art3{background:linear-gradient(135deg,#263b43,#9babb1,#101827)}
+.product-info{padding:22px}
+.product-info h3{margin-bottom:9px}
+.product-info p{color:var(--muted);font-size:13px;line-height:1.6}
+.price{color:var(--blue);font-weight:bold;font-size:20px;margin:17px 0}
+.product-info .btn{width:100%}
+.custom{
+ background:linear-gradient(110deg,#10243a,#0c111c);
+ border:1px solid #21435d;border-radius:16px;
+ padding:55px;display:flex;justify-content:space-between;
+ align-items:center;gap:30px;
+}
+.custom p{color:var(--muted);line-height:1.8;max-width:550px}
+footer{padding:35px 0;border-top:1px solid #17283a;color:var(--muted);font-size:13px}
+.footer-row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:750px){
+ .links{display:none}
+ .hero{min-height:500px}
+ .grid{grid-template-columns:1fr}
+ .custom{padding:30px;flex-direction:column;align-items:flex-start}
+ section{padding:60px 0}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <nav>
+   <a class="logo" href="#">CLONADOS<span>.</span></a>
+   <div class="links">
+    <a href="#inicio">Início</a>
+    <a href="#colecao">Coleções</a>
+    <a href="#personalize">Personalize</a>
+   </div>
+   <a class="btn" href="#colecao">VER PRODUTOS</a>
+  </nav>
+ </div>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+ <div class="wrap">
+  <div class="hero-content">
+   <div class="tag">DESIGN • IDENTIDADE • EXCLUSIVIDADE</div>
+   <h1>SEU ESTILO.<br>SEU <span>CARTÃO.</span></h1>
+   <p>Transforme sua criatividade em peças exclusivas. Conheça nossa coleção de cartões decorativos e descubra novas possibilidades de personalização.</p>
+   <div class="actions">
+    <a class="btn" href="#colecao">EXPLORAR COLEÇÃO</a>
+    <a class="btn btn-outline" href="#personalize">CRIAR MEU CARTÃO</a>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="colecao">
+ <div class="wrap">
+  <div class="section-tag">CLONADOS COLLECTION</div>
+  <h2>Explore nossas coleções</h2>
+  <p class="subtitle">Design exclusivo para quem gosta de fugir do comum.</p>
+  <div class="grid">
+   <article class="product">
+    <div class="product-art"><div class="card-art">CLONADOS / CYBER</div></div>
+    <div class="product-info">
+     <h3>Cyber Blue</h3>
+     <p>Design tecnológico com identidade azul neon.</p>
+     <div class="price">Em breve</div>
+     <button class="btn" onclick="alert('Em breve: produto disponível para compra!')">VER PRODUTO</button>
+    </div>
+   </article>
+   <article class="product">
+    <div class="product-art"><div class="card-art art2">CLONADOS / PURPLE</div></div>
+    <div class="product-info">
+     <h3>Neon Purple</h3>
+     <p>Uma estética futurista com personalidade.</p>
+     <div class="price">Em breve</div>
+     <button class="btn" onclick="alert('Em breve: produto disponível para compra!')">VER PRODUTO</button>
+    </div>
+   </article>
+   <article class="product">
+    <div class="product-art"><div class="card-art art3">CLONADOS / METAL</div></div>
+    <div class="product-info">
+     <h3>Metal Edition</h3>
+     <p>Visual metálico para uma coleção diferenciada.</p>
+     <div class="price">Em breve</div>
+     <button class="btn" onclick="alert('Em breve: produto disponível para compra!')">VER PRODUTO</button>
+    </div>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section id="personalize">
+ <div class="wrap">
+  <div class="custom">
+   <div>
+    <div class="section-tag">SEU PROJETO, SUA IDENTIDADE</div>
+    <h2>Imagine. Nós criamos.</h2>
+    <p>Quer um cartão com uma estampa exclusiva? Entre em contato com nossa equipe para consultar a disponibilidade de produção da sua ideia.</p>
+   </div>
+   <a class="btn" href="mailto:contato@clonados.com">CONSULTAR PERSONALIZAÇÃO</a>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap footer-row">
+  <div><strong class="logo">CLONADOS<span>.</span></strong><p>© 2026 CLONADOS. Todos os direitos reservados.</p></div>
+  <p>Cartões decorativos sem função de pagamento.</p>
+ </div>
+</footer>
+</body>
+</html>
+
