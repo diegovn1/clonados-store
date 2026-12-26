@@ -609,8 +609,9 @@ function adicionarAoCarrinho(produto) {
     });
   }
 
-  salvarCarrinho();
-  abrirCarrinho();
+salvarCarrinho();
+atualizarContador();
+abrirCarrinho();
 }
 
 // =====================================
@@ -634,8 +635,9 @@ function alterarQuantidade(id, variacao) {
     carrinho = carrinho.filter(item => String(item.id) !== String(id));
   }
 
-  salvarCarrinho();
-  renderizarCarrinho();
+salvarCarrinho();
+atualizarContador();
+renderizarCarrinho();
 }
 
 function removerProduto(id) {
