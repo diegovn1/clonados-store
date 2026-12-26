@@ -820,15 +820,54 @@ function abrirCheckout() {
     document.head.appendChild(css);
   }
 
-  document.getElementById('clonados-checkout-form')
-    .addEventListener('submit', function(event) {
-      event.preventDefault();
+document.getElementById('clonados-checkout-form')
+  .addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    const formulario = event.currentTarget;
+    const botao = formulario.querySelector('[type="submit"]');
+
+    botao.disabled = true;
+    botao.textContent = 'REGISTRANDO PEDIDO...';
+
+    try {
+      const dados = new FormData(formulario);
+
+      const itens = carrinho.map(item => ({
+        id: item.id,
+        quantidade: item.quantidade
+      }));
+
+      const { data, error } = await supabaseClient.rpc(
+        'criar_pedido',
+        {
+          p_customer_name: dados.get('nome'),
+          p_customer_email: dados.get('email'),
+          p_customer_phone: dados.get('whatsapp'),
+          p_items: itens
+        }
+      );
+
+      if (error) throw error;
 
       alert(
-        'Seu checkout está preenchido! A integração para registrar pedidos e receber pagamentos será feita na próxima etapa.'
+        'Pedido registrado com sucesso! Número do pedido: ' + data
       );
-    });
-}
+
+      carrinho = [];
+      salvarCarrinho();
+      atualizarContador();
+      fecharCarrinho();
+
+    } catch (error) {
+      console.error('Erro ao registrar pedido:', error);
+      alert('Não foi possível registrar seu pedido: ' + error.message);
+
+    } finally {
+      botao.disabled = false;
+      botao.textContent = 'CONTINUAR';
+    }
+  });
 
 atualizarContador();
 
