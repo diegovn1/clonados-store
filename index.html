@@ -871,18 +871,6 @@ document.getElementById('clonados-checkout-form')
       botao.textContent = 'CONTINUAR';
     }
   });
-}
-      fecharCarrinho();
-
-    } catch (error) {
-      console.error('Erro ao registrar pedido:', error);
-      alert('Não foi possível registrar seu pedido: ' + error.message);
-
-    } finally {
-      botao.disabled = false;
-      botao.textContent = 'CONTINUAR';
-    }
-  });
 
 atualizarContador();
 
